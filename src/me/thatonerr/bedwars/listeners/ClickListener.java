@@ -267,13 +267,13 @@ public class ClickListener implements Listener {
         ItemStack item = player.getInventory().getItemInHand();
         if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) return;
         String name = item.getItemMeta().getDisplayName();
+
         switch (event.getEntityType()) {
             case EGG:
                 if (!name.equals(color("&fBridge Egg"))) return;
                 List<Location> locs = new ArrayList<>();
                 Bound arenaBound = game.getArena().getArenaInfo().getArenaBound();
-                // Separate runnable to introduce slight delay when creating path blocks
-                // First runnable handles egg removal and path saving. Second runnable creates path blocks.
+                // First runnable handles egg removal and path saving
                 new BukkitRunnable() {
                     int count = 0;
 
@@ -287,6 +287,7 @@ public class ClickListener implements Listener {
                         locs.add(entity.getLocation().clone().add(0, -1, 0));
                     }
                 }.runTaskTimer(main, 3L, 1L);
+                // Second runnable makes a 9x9 around the original block with a radius of 0.5 to ensure a wider path. Is slightly delayed so the blocks do not swallow the egg
                 new BukkitRunnable() {
                     boolean started = false;
 
@@ -301,18 +302,16 @@ public class ClickListener implements Listener {
                         if (!arenaBound.isWithinBound(loc)) return;
                         double x = loc.getX(), y = loc.getY(), z = loc.getZ();
                         World world = loc.getWorld();
-                        // Setting left and right blocks as well to create a wider path
-                        Block leftBlock = world.getBlockAt((int) (x - 0.5), (int) y, (int) (z - 0.5)), rightBlock = world.getBlockAt((int) (x + 0.5), (int) y, (int) (z + 0.5));
-                        // Set wool block and change the wool color to the team color
-                        leftBlock.setType(Material.WOOL);
-                        leftBlock.setData((byte) gamePlayer.getTeam().getTeam().getBaseWool().getDurability());
-                        rightBlock.setType(Material.WOOL);
-                        rightBlock.setData((byte) gamePlayer.getTeam().getTeam().getBaseWool().getDurability());
-                        loc.getBlock().setType(Material.WOOL);
-                        loc.getBlock().setData((byte) gamePlayer.getTeam().getTeam().getBaseWool().getDurability());
-                        game.getPlacedBlocks().add(leftBlock);
-                        game.getPlacedBlocks().add(rightBlock);
-                        game.getPlacedBlocks().add(loc.getBlock());
+                        for (double xOffset = -0.5; xOffset <= 0.5; xOffset += 0.5) {
+                            for (double zOffset = -0.5; zOffset <= 0.5; zOffset += 0.5) {
+                                Block block = world.getBlockAt((int) (x + xOffset), (int) y, (int) (z + zOffset));
+                                // Set wool block and change the wool color to the team color
+                                block.setType(Material.WOOL);
+                                block.setData((byte) gamePlayer.getTeam().getTeam().getBaseWool().getDurability());
+                                game.getPlacedBlocks().add(block);
+
+                            }
+                        }
                         loc.getWorld().playSound(loc, Sound.CHICKEN_EGG_POP, 1f, 1.2f);
                     }
                 }.runTaskTimer(main, 9L, 1L);

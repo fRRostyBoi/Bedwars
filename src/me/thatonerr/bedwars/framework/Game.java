@@ -865,6 +865,24 @@ public class Game {
                         eventTime = formatTimer(dm - time);
                         if (time == dm) {
                             eventTime = "Spawning...";
+
+                            // Spawning deathmatch dragons
+                            for (GameTeam team : teams) {
+                                boolean alive = false;
+                                for (GamePlayer player : team.getTeamPlayers().values()) {
+                                    if (!player.isDead()) {
+                                        alive = true;
+                                        break;
+                                    }
+                                }
+                                // Spawn dragons only if the team is alive
+                                if (alive) {
+                                    world.spawnEntity(arena.getArenaInfo().getSpec(), EntityType.ENDER_DRAGON);
+                                    // Spawn extra per dragon buff active
+                                    if (team.isDragonBuff()) world.spawnEntity(arena.getArenaInfo().getSpec(), EntityType.ENDER_DRAGON);
+                                }
+
+                            }
                         }
                     } else if (time <= end) {
                         eventString = "&bGame End";

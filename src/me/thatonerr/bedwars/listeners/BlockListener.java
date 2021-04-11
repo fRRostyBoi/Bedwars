@@ -28,6 +28,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityCreatePortalEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -375,7 +376,7 @@ public class BlockListener implements Listener {
                 break;
             }
         }
-        // If TNT/Fireball explodes during a game in that world, then proceed.
+        // If TNT/Fireball/Ender Dragon explodes during a game in that world, then proceed.
         if (game == null) return;
         List<Block> immune = new ArrayList<>(), placed = game.getPlacedBlocks();
         for (Block block : event.blockList()) {
@@ -384,6 +385,21 @@ public class BlockListener implements Listener {
         }
         // Immune blocks and non-placed blocks cannot be exploded and are removed here
         event.blockList().removeAll(immune);
+    }
+
+    @EventHandler
+    public void onPortalCreate(EntityCreatePortalEvent event) {
+        World world = event.getEntity().getWorld();
+        Game game = null;
+        for (Game each : gameManager.getAllGames().values()) {
+            if (each.getArena().getWorld() == world) {
+                game = each;
+                break;
+            }
+        }
+        // If ender portal or nether portal created in a game, cancel it.
+        if (game == null) return;
+        event.setCancelled(true);
     }
 
     @EventHandler

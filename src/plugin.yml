@@ -1,0 +1,22 @@
+name: Bedwars
+version: 1.0
+main: me.thatonerr.bedwars.Main
+load: POSTWORLD
+depend: [Citizens, FastAsyncWorldEdit]
+
+commands:
+  shop:
+    aliases: [s]
+  leave:
+    aliases: [l. hub, lobby]
+  arena:
+    description: Arena setup command
+  travel:
+    description: World teleportation command
+  bedwars:
+    aliases: [bw, bedwar]
+  rejoin:
+    description: Rejoin a game
+  rich:
+    description: Gives richness to player
+    aliases: [r]

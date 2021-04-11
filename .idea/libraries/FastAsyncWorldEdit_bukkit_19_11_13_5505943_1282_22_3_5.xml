@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="FastAsyncWorldEdit-bukkit-19.11.13-5505943-1282-22.3.5">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/../../Coding Stuff/APIs/Minecraft/FastAsyncWorldEdit-bukkit-19.11.13-5505943-1282-22.3.5.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="https://plotsquared.com/docs/" />
+    </JAVADOC>
+    <SOURCES />
+  </library>
+</component>

@@ -117,16 +117,16 @@ public class DamageListener implements Listener {
             }
             game.getInvisTasks().remove(player.getUniqueId()).cancel();
         }
-        // Explosives damage reduction
         double healthLeft = player.getHealth() + ((CraftPlayer) player).getHandle().getAbsorptionHearts() - event.getFinalDamage();
         // Do projectile (non-explosive) health return message
-        if ((damagerEntity instanceof Projectile) && !(damagerEntity instanceof Fireball) && healthLeft < 0) {
+        if ((damagerEntity instanceof Projectile) && !(damagerEntity instanceof Fireball) && healthLeft > 0) {
             ProjectileSource source = ((Projectile) damagerEntity).getShooter();
             if (source instanceof Player) {
                 Player damager = (Player) source;
                 msgPlayer(damager, gamePlayer.getTeam().getTeam().getName().substring(0, 2) + player.getName() + " &7is on &c" + healthFormatter.format(healthLeft) + "❤");
             }
         }
+        // Explosives damage reduction
         switch (event.getCause()) {
             case VOID:
                 event.setCancelled(true);
@@ -139,10 +139,20 @@ public class DamageListener implements Listener {
         event.setCancelled(true);
         switch (event.getCause()) {
             case PROJECTILE:
-                if (!(damagerEntity instanceof Fireball)) {
-                    msg += " &7was shot by " + getDamagerName(game, damagerEntity);
+                ProjectileSource source = ((Projectile) damagerEntity).getShooter();
+                if (source instanceof Entity) {
+                    damagerEntity = (Entity) source;
+                    if (!(damagerEntity instanceof Fireball)) {
+                        msg += " &7was shot by " + getDamagerName(game, damagerEntity);
+                    } else {
+                        msg += " &7was blown up by " + getDamagerName(game, damagerEntity);
+                    }
                 } else {
-                    msg += " &7was blown up by " + getDamagerName(game, damagerEntity);
+                    if (!(damagerEntity instanceof Fireball)) {
+                        msg += " &7was shot";
+                    } else {
+                        msg += " &7was blown up";
+                    }
                 }
                 break;
             case ENTITY_EXPLOSION:

@@ -348,14 +348,15 @@ public class Game {
         // If killer is player, add kill and get resources, if not purely drop resources
         if (entity != null && entity.getType() == EntityType.PLAYER) {
             Player killer = (Player) entity;
-            if (gamePlayer.getTeam().isBed()) {
-                soundPlayer(killer, Sound.ORB_PICKUP, 2.5f);
-            } else {
-                soundPlayer(killer, Sound.ENDERMAN_DEATH, 1.5f);
-            }
             GamePlayer killerPlayer = playerMap.get(killer.getUniqueId());
             GameStats stats = killerPlayer.getGameStats();
-            stats.setKills(stats.getKills() + 1);
+            if (gamePlayer.getTeam().isBed()) {
+                stats.setKills(stats.getKills() + 1);
+                soundPlayer(killer, Sound.ORB_PICKUP, 2.5f);
+            } else {
+                stats.setFinals(stats.getFinals() + 1);
+                soundPlayer(killer, Sound.ENDERMAN_DEATH, 1.5f);
+            }
             for (ItemStack item : resources) {
                 killer.getInventory().addItem(item);
             }
@@ -944,12 +945,15 @@ public class Game {
             resetGame();
             return;
         }
+
         // Printing out winners and top 3 kills
         String winnerStr = "              &7None", first = "&7None", second = "&7None", third = "&7None";
         winnerStr = "     " + winTeam.getTeam().getName().substring(0, 2) + "[" + winTeam.getTeam().getName() + "] ";
         List<Integer> killDesc = new ArrayList<>();
-        for (GamePlayer player : winTeam.getTeamPlayers().values()) {
-            killDesc.add(player.getGameStats().getKills() + player.getGameStats().getFinals());
+        for (GameTeam team : teams) {
+            for (GamePlayer player : team.getTeamPlayers().values()) {
+                killDesc.add(player.getGameStats().getKills() + player.getGameStats().getFinals());
+            }
         }
         killDesc = new ArrayList<>(new HashSet<>(killDesc));
         killDesc.sort(Collections.reverseOrder());
@@ -999,6 +1003,8 @@ public class Game {
                 }
             }
         }
+
+        // Winning team
         int count = 1;
         for (GamePlayer player : winTeam.getTeamPlayers().values()) {
             winnerStr += "&f" + player.getProfile().getName();
@@ -1008,6 +1014,7 @@ public class Game {
             msgPlayer(player, "&7====================", "            &6&l&nWinners", "&7", winnerStr, "&7", "            &a&l1st Killer - " + first, "            &e&l2nd Killer - " + second, "            &c&l3rd Killer - " + third, "&7", "&7====================");
         }
 
+        // Sending game stats & VICTORY/DEFEAT subtitle
         task = new BukkitRunnable() {
             int count = 20;
 

@@ -261,13 +261,12 @@ public class ClickListener implements Listener {
         if (!(entity.getShooter() instanceof Player)) return;
         Player player = (Player) entity.getShooter();
         Game game = profileManager.getProfile(player.getUniqueId()).getGame();
-        if (game == null) return;
+        if (game == null || game.getArena() == null) return;
         GamePlayer gamePlayer = game.getPlayerMap().get(player.getUniqueId());
         if (gamePlayer == null) return;
         ItemStack item = player.getInventory().getItemInHand();
         if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) return;
         String name = item.getItemMeta().getDisplayName();
-
         switch (event.getEntityType()) {
             case EGG:
                 if (!name.equals(color("&fBridge Egg"))) return;

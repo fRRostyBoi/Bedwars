@@ -14,6 +14,7 @@ public class Profile {
     private String name;
     private Player player;
     private Map<Integer, ShopItem> quickBuy = new HashMap<>();
+    private ProfileStats stat = new ProfileStats();
     private Game game;
 
     public Profile(UUID uuid, String name) {
@@ -55,6 +56,14 @@ public class Profile {
 
     public void setGame(Game game) {
         this.game = game;
+    }
+
+    public ProfileStats getStat() {
+        return stat;
+    }
+
+    public void setStat(ProfileStats stat) {
+        this.stat = stat;
     }
 
 }

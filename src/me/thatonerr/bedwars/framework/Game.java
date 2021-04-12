@@ -14,6 +14,7 @@ import me.thatonerr.bedwars.framework.generators.Generator;
 import me.thatonerr.bedwars.managers.GameManager;
 import me.thatonerr.bedwars.managers.ProfileManager;
 import me.thatonerr.bedwars.profile.Profile;
+import me.thatonerr.bedwars.profile.ProfileStats;
 import me.thatonerr.bedwars.shop.GameShop;
 import me.thatonerr.bedwars.values.GUIItems;
 import net.minecraft.server.v1_8_R3.*;
@@ -940,6 +941,17 @@ public class Game {
     }
 
     private void endGame(GameTeam winTeam) {
+        for (GamePlayer player : playerMap.values()) {
+            GameStats gameStats = player.getGameStats();
+            ProfileStats stats = player.getProfile().getStat();
+            stats.setKills(stats.getKills() + gameStats.getKills());
+            stats.setFinals(stats.getFinals() + gameStats.getFinals());
+            stats.setDeaths(stats.getDeaths() + gameStats.getDeaths());
+            stats.setBeds(stats.getBeds() + gameStats.getBeds());
+            stats.setCoins(stats.getCoins() + gameStats.getKills() * 10 + gameStats.getFinals() * 50 + gameStats.getBeds() * 100);
+            if (player.getTeam() == winTeam) stats.setCoins(stats.getCoins() + 200);
+        }
+
         // If there are no winning teams
         if (winTeam == null || players.size() == 0) {
             resetGame();

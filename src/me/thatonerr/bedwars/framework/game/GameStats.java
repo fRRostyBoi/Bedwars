@@ -2,7 +2,7 @@ package me.thatonerr.bedwars.framework.game;
 
 public class GameStats {
 
-    private int kills, finals, beds, deaths;
+    private int kills = 0, finals = 0, beds = 0, deaths = 0;
 
     public int getKills() {
         return kills;

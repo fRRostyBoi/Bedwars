@@ -2,6 +2,7 @@ package me.thatonerr.bedwars.config;
 
 import me.thatonerr.bedwars.Main;
 import me.thatonerr.bedwars.profile.Profile;
+import me.thatonerr.bedwars.profile.ProfileStats;
 import me.thatonerr.bedwars.shop.GameShop;
 import me.thatonerr.bedwars.shop.items.ShopItem;
 
@@ -23,6 +24,12 @@ public class PlayerConfig extends Config {
             String name = getString(id + ".name");
             Profile profile = new Profile(uuid, name);
             profile.setQuickBuy(loadQuickBuy(id));
+            int kills = getInt(id + ".stats.kills");
+            int finals = getInt(id + ".stats.finals");
+            int beds = getInt(id + ".stats.beds");
+            int deaths = getInt(id + ".stats.deaths");
+            int coins = getInt(id + ".stats.coins");
+            profile.setStat(new ProfileStats(kills, finals, beds, deaths, coins));
             profiles.put(uuid, profile);
         }
         return profiles;
@@ -33,6 +40,12 @@ public class PlayerConfig extends Config {
             String id = profile.getUuid().toString();
             set(id + ".name", profile.getName());
             saveQuickBuy(id, profile.getQuickBuy());
+            ProfileStats stats = profile.getStat();
+            set(id + ".stats.kills", stats.getKills());
+            set(id + ".stats.finals", stats.getFinals());
+            set(id + ".stats.beds", stats.getBeds());
+            set(id + ".stats.deaths", stats.getDeaths());
+            set(id + ".stats.coins", stats.getCoins());
         }
     }
 

@@ -102,6 +102,7 @@ public class DamageListener implements Listener {
         if (game == null) return;
         GamePlayer gamePlayer = game.getPlayerMap().get(player.getUniqueId());
         if (gamePlayer == null || gamePlayer.isDead()) return;
+        // If player takes damage while invisible, show armor only
         if (game.getInvisTasks().containsKey(player.getUniqueId())) {
             for (Player eachPlayer : game.getPlayers()) {
                 if (eachPlayer == player) continue;
@@ -115,7 +116,6 @@ public class DamageListener implements Listener {
                 packet = new PacketPlayOutEntityEquipment(player.getEntityId(), 1, CraftItemStack.asNMSCopy(player.getInventory().getArmorContents()[0]));
                 connection.sendPacket(packet);
             }
-            game.getInvisTasks().remove(player.getUniqueId()).cancel();
         }
         double healthLeft = player.getHealth() + ((CraftPlayer) player).getHandle().getAbsorptionHearts() - event.getFinalDamage();
         // Do projectile (non-explosive) health return message

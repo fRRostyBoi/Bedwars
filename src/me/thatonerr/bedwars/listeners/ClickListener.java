@@ -1,11 +1,14 @@
 package me.thatonerr.bedwars.listeners;
 
 import me.thatonerr.bedwars.Main;
+import me.thatonerr.bedwars.cosmetics.projectile.ProjectileTrail;
 import me.thatonerr.bedwars.framework.Bound;
 import me.thatonerr.bedwars.framework.Game;
+import me.thatonerr.bedwars.framework.arena.Arena;
 import me.thatonerr.bedwars.framework.game.GamePlayer;
 import me.thatonerr.bedwars.framework.game.GameTeam;
 import me.thatonerr.bedwars.managers.ProfileManager;
+import me.thatonerr.bedwars.profile.Profile;
 import me.thatonerr.bedwars.shop.GameShop;
 import net.citizensnpcs.api.CitizensAPI;
 import net.minecraft.server.v1_8_R3.*;
@@ -30,12 +33,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static me.thatonerr.bedwars.Utils.color;
-import static me.thatonerr.bedwars.Utils.msgPlayer;
+import static me.thatonerr.bedwars.Utils.*;
 
 public class ClickListener implements Listener {
 
@@ -209,6 +212,8 @@ public class ClickListener implements Listener {
 
                 // Remove Nametag
                 ScoreboardTeam nmsTeam = new ScoreboardTeam(((CraftScoreboard) Bukkit.getScoreboardManager().getMainScoreboard()).getHandle(), eachPlayer.getName());
+                String prefix = team.getTeam().getName();
+                nmsTeam.setPrefix(color(prefix.substring(0, 2) + "&l" + prefix.charAt(2) + " &r" + prefix.substring(0, 2)));
 
                 nmsTeam.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
 
@@ -237,6 +242,8 @@ public class ClickListener implements Listener {
 
                         // Show Nametag again
                         ScoreboardTeam nmsTeam = new ScoreboardTeam(((CraftScoreboard) Bukkit.getScoreboardManager().getMainScoreboard()).getHandle(), eachPlayer.getName());
+                        String prefix = team.getTeam().getName();
+                        nmsTeam.setPrefix(color(prefix.substring(0, 2) + "&l" + prefix.charAt(2) + " &r" + prefix.substring(0, 2)));
 
                         nmsTeam.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.ALWAYS);
 
@@ -260,7 +267,15 @@ public class ClickListener implements Listener {
         Projectile entity = event.getEntity();
         if (!(entity.getShooter() instanceof Player)) return;
         Player player = (Player) entity.getShooter();
-        Game game = profileManager.getProfile(player.getUniqueId()).getGame();
+        Profile profile = profileManager.getProfile(player.getUniqueId());
+        Game game = profile.getGame();
+
+        // Debug trails here
+        if (!(entity instanceof Fireball)) {
+            ProjectileTrail trail = profile.getCosmetics().getCurProjTrail();
+            if (trail != null) trail.doTrailTask(main, entity);
+        }
+
         if (game == null || game.getArena() == null) return;
         GamePlayer gamePlayer = game.getPlayerMap().get(player.getUniqueId());
         if (gamePlayer == null) return;
@@ -304,6 +319,17 @@ public class ClickListener implements Listener {
                         for (double xOffset = -0.5; xOffset <= 0.5; xOffset += 0.5) {
                             for (double zOffset = -0.5; zOffset <= 0.5; zOffset += 0.5) {
                                 Block block = world.getBlockAt((int) (x + xOffset), (int) y, (int) (z + zOffset));
+                                // Can only replace empty blocks
+                                if (block.getType() != Material.AIR) continue;
+                                boolean isWithinBounds = false;
+                                // Cannot enter arena safezones
+                                for (GameTeam team : game.getTeams()) {
+                                    if (team.getTeamInfo().getSafeBound().isWithinBound(block.getLocation())) {
+                                        isWithinBounds = true;
+                                        break;
+                                    }
+                                }
+                                if (isWithinBounds) continue;
                                 // Set wool block and change the wool color to the team color
                                 block.setType(Material.WOOL);
                                 block.setData((byte) gamePlayer.getTeam().getTeam().getBaseWool().getDurability());

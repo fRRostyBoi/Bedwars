@@ -310,6 +310,8 @@ public class Game {
 
                 // Show Nametag again
                 ScoreboardTeam nmsTeam = new ScoreboardTeam(((CraftScoreboard) Bukkit.getScoreboardManager().getMainScoreboard()).getHandle(), eachPlayer.getName());
+                String prefix = gamePlayer.getTeam().getTeam().getName();
+                nmsTeam.setPrefix(color(prefix.substring(0, 2) + "&l" + prefix.charAt(2) + " &r" + prefix.substring(0, 2)));
 
                 nmsTeam.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.ALWAYS);
 
@@ -713,6 +715,7 @@ public class Game {
                 if (eachTeam.getPlayers().isEmpty()) continue;
                 String teamName = decolor(eachTeam.getTeam().getName());
                 Team prefixTeam = board.registerNewTeam("Prefix" + teamName);
+                prefixTeam.setAllowFriendlyFire(false);
                 String prefix = eachTeam.getTeam().getName();
                 prefixTeam.setPrefix(color(prefix.substring(0, 2) + "&l" + prefix.charAt(2) + " &r" + prefix.substring(0, 2)));
                 for (Player player : eachTeam.getPlayers()) {
@@ -881,7 +884,8 @@ public class Game {
                                 if (alive) {
                                     world.spawnEntity(arena.getArenaInfo().getSpec(), EntityType.ENDER_DRAGON);
                                     // Spawn extra per dragon buff active
-                                    if (team.isDragonBuff()) world.spawnEntity(arena.getArenaInfo().getSpec(), EntityType.ENDER_DRAGON);
+                                    if (team.isDragonBuff())
+                                        world.spawnEntity(arena.getArenaInfo().getSpec(), EntityType.ENDER_DRAGON);
                                 }
 
                             }
@@ -1042,11 +1046,11 @@ public class Game {
                     for (Player player : players) {
                         GameStats stats = playerMap.get(player.getUniqueId()).getGameStats();
                         int kills = stats.getKills(), finals = stats.getFinals(), beds = stats.getBeds();
-                        msgPlayer(player, "&8&l====================", "&7", "           &a&l&nGame Stats", "&7", "      &fKills: &a" + kills + " &6(+" + kills * 10 + " Gold)", "  &fFinal Kills: &a" + finals + " &6(+" + finals * 50 + " Gold)", " &fBeds Broken: &a" + beds + " &6(+" + beds * 100 + " Gold)");
+                        msgPlayer(player, "&8&l====================", "&7", "           &a&l&nGame Stats", "&7", "      &fKills: &a" + kills + " &6(+" + kills * 10 + " Coins)", "  &fFinal Kills: &a" + finals + " &6(+" + finals * 50 + " Coins)", " &fBeds Broken: &a" + beds + " &6(+" + beds * 100 + " Coins)");
                         if (winTeam.getPlayers().contains(player)) {
-                            msgPlayer(player, "   &6+200 Gold &7(Win)", "&7", "&6      " + (kills * 10 + finals * 50 + beds * 100 + 200) + "&6 Gold &fEarned ", "&7", "&8&l====================");
+                            msgPlayer(player, "   &6+200 Coins &7(Win)", "&7", "&6      " + (kills * 10 + finals * 50 + beds * 100 + 200) + "&6 Coins &fEarned ", "&7", "&8&l====================");
                         } else {
-                            msgPlayer(player, "&7", "&6      " + (kills * 10 + finals * 50 + beds * 100) + "&6 Gold &fEarned ", "&7", "&8&l====================");
+                            msgPlayer(player, "&7", "&6      " + (kills * 10 + finals * 50 + beds * 100) + "&6 Coins &fEarned ", "&7", "&8&l====================");
                         }
                     }
                 }

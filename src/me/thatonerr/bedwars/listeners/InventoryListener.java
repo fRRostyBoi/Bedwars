@@ -1,13 +1,15 @@
 package me.thatonerr.bedwars.listeners;
 
 import me.thatonerr.bedwars.Main;
+import me.thatonerr.bedwars.cosmetics.projectile.ProjectileTrail;
 import me.thatonerr.bedwars.framework.Game;
 import me.thatonerr.bedwars.framework.arena.Arena;
-import me.thatonerr.bedwars.framework.arena.ArenaState;
 import me.thatonerr.bedwars.framework.game.GamePlayer;
 import me.thatonerr.bedwars.framework.game.GameTeam;
+import me.thatonerr.bedwars.managers.CosmeticManager;
 import me.thatonerr.bedwars.managers.GameManager;
 import me.thatonerr.bedwars.managers.ProfileManager;
+import me.thatonerr.bedwars.profile.Cosmetics;
 import me.thatonerr.bedwars.profile.Profile;
 import me.thatonerr.bedwars.shop.GameShop;
 import me.thatonerr.bedwars.shop.items.ShopItem;
@@ -17,6 +19,7 @@ import me.thatonerr.bedwars.values.GUIItems;
 import me.thatonerr.bedwars.values.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -37,11 +40,13 @@ public class InventoryListener implements Listener {
 
     private ProfileManager profileManager;
     private GameManager gameManager;
+    private CosmeticManager cosmeticManager;
     private Map<UUID, ShopItem> qbAdd = new HashMap<>();
 
     public InventoryListener(Main main) {
         profileManager = main.getProfileManager();
         gameManager = main.getGameManager();
+        cosmeticManager = main.getCosmeticManager();
     }
 
     @EventHandler
@@ -50,6 +55,7 @@ public class InventoryListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         Profile profile = profileManager.getProfile(player.getUniqueId());
         String title = event.getView().getTitle();
+
         // Custom Game Finder UI
         if (title.equals(color("&aGame Finder"))) {
             event.setCancelled(true);
@@ -71,6 +77,54 @@ public class InventoryListener implements Listener {
             }
             return;
         }
+
+        // Cosmetics Menu UI
+        if (title.equals(color("&eCosmetics"))) {
+            event.setCancelled(true);
+            ItemStack clickedItem = event.getCurrentItem();
+            if (clickedItem == null) return;
+            switch (clickedItem.getType()) {
+                case ARROW:
+                    Inventory projInv = Bukkit.createInventory(null, 54, color("&9Projectile Trails"));
+                    int slot = 10;
+                    for (ProjectileTrail trail : cosmeticManager.getProjectileTrails()) {
+                        projInv.setItem(slot, trail.getIcon(profile));
+                        slot++;
+                        if (slot % 8 == 0) slot += 2;
+                    }
+                    player.openInventory(projInv);
+                    break;
+            }
+            return;
+        }
+        if (title.equals(color("&9Projectile Trails"))) {
+            event.setCancelled(true);
+            Cosmetics cosmetics = profile.getCosmetics();
+            ItemStack clickedItem = event.getCurrentItem();
+            if (clickedItem == null) return;
+            ProjectileTrail trail = null;
+            if (clickedItem.hasItemMeta() && clickedItem.getItemMeta().hasDisplayName()) trail = cosmeticManager.getProjectileTrail(clickedItem.getItemMeta().getDisplayName());
+            if (trail == null) return;
+            if (cosmetics.getCurProjTrail() == trail) {
+                cosmetics.setCurProjTrail(null);
+                inv.setItem(event.getSlot(), trail.getIcon(profile));
+                soundPlayer(player, Sound.NOTE_PLING, 1.5f);
+            } else if (cosmetics.getUnlocked().contains(trail)) {
+                cosmetics.setCurProjTrail(trail);
+                inv.setItem(event.getSlot(), trail.getIcon(profile));
+                soundPlayer(player, Sound.NOTE_PLING, 1.5f);
+            } else if (profile.getStat().getCoins() >= trail.getCost()) {
+                profile.getStat().setCoins(profile.getStat().getCoins() - trail.getCost());
+                cosmetics.getUnlocked().add(trail);
+                inv.setItem(event.getSlot(), trail.getIcon(profile));
+                soundPlayer(player, Sound.LEVEL_UP, 1.5f);
+            } else {
+                soundPlayer(player, Sound.VILLAGER_NO, 1f);
+            }
+            return;
+        }
+
+
         // Clicking armor slots check
         if (profile.getGame() != null && profile.getGame().getPlayers().contains(player) && event.getSlotType() == InventoryType.SlotType.ARMOR)
             event.setCancelled(true);

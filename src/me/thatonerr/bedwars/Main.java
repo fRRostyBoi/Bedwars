@@ -3,6 +3,7 @@ package me.thatonerr.bedwars;
 import me.thatonerr.bedwars.commands.*;
 import me.thatonerr.bedwars.listeners.*;
 import me.thatonerr.bedwars.managers.ConfigManager;
+import me.thatonerr.bedwars.managers.CosmeticManager;
 import me.thatonerr.bedwars.managers.GameManager;
 import me.thatonerr.bedwars.managers.ProfileManager;
 import me.thatonerr.bedwars.shop.GameShop;
@@ -20,6 +21,7 @@ public class Main extends JavaPlugin {
     private ConfigManager configManager = new ConfigManager(this);
     private ProfileManager profileManager = new ProfileManager(this);
     private GameManager gameManager = new GameManager(this);
+    private CosmeticManager cosmeticManager = new CosmeticManager();
 
     @Override
     public void onEnable() {
@@ -33,6 +35,7 @@ public class Main extends JavaPlugin {
         gameManager.doStatusTask();
 
         new ShopCmd(this);
+        new CosmeticsCmd(this);
         new LeaveCmd(this);
         new ArenaCmd(this);
         new TravelCmd(this);
@@ -65,6 +68,10 @@ public class Main extends JavaPlugin {
 
     public ProfileManager getProfileManager() {
         return profileManager;
+    }
+
+    public CosmeticManager getCosmeticManager() {
+        return cosmeticManager;
     }
 
     public static Logger getPluginLogger() {

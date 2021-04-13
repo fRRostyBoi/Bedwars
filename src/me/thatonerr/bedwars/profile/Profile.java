@@ -1,12 +1,11 @@
 package me.thatonerr.bedwars.profile;
 
+import me.thatonerr.bedwars.cosmetics.Cosmetic;
 import me.thatonerr.bedwars.framework.Game;
 import me.thatonerr.bedwars.shop.items.ShopItem;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class Profile {
 
@@ -14,6 +13,7 @@ public class Profile {
     private String name;
     private Player player;
     private Map<Integer, ShopItem> quickBuy = new HashMap<>();
+    private Cosmetics cosmetics = new Cosmetics();
     private ProfileStats stat = new ProfileStats();
     private Game game;
 
@@ -64,6 +64,14 @@ public class Profile {
 
     public void setStat(ProfileStats stat) {
         this.stat = stat;
+    }
+
+    public Cosmetics getCosmetics() {
+        return cosmetics;
+    }
+
+    public void setCosmetics(Cosmetics cosmetics) {
+        this.cosmetics = cosmetics;
     }
 
 }

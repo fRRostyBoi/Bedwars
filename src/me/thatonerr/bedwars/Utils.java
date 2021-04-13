@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.Potion;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionType;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,7 @@ public class Utils {
     }
 
     public static String decolor(String string) {
-        return ChatColor.stripColor(string);
+        return ChatColor.stripColor(color(string));
     }
 
     public static void resetPlayer(Player player) {
@@ -67,7 +68,7 @@ public class Utils {
     }
 
     public static void titlePlayer(Player player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
-        PlayerConnection connection = ((CraftPlayer)player).getHandle().playerConnection;
+        PlayerConnection connection = ((CraftPlayer) player).getHandle().playerConnection;
 
         PacketPlayOutTitle time = new PacketPlayOutTitle(PacketPlayOutTitle.EnumTitleAction.TIMES, null, fadeIn, stay, fadeOut);
         connection.sendPacket(time);
@@ -321,6 +322,69 @@ public class Utils {
         loc.setX(x);
         loc.setZ(z);
         return loc;
+    }
+
+    /* More Efficient methods - From FinnBon's Rotation Tutorials
+        double xangle = Math.toRadians(90); // note that here we do have to convert to radians.
+        double xAxisCos = Math.cos(xangle); // getting the cos value for the pitch.
+        double xAxisSin = Math.sin(xangle); // getting the sin value for the pitch.
+
+        // DON'T FORGET THE ' - ' IN FRONT OF 'yangle' HERE.
+        double yangle = Math.toRadians(60); // note that here we do have to convert to radians.
+        double yAxisCos = Math.cos(-yangle); // getting the cos value for the yaw.
+        double yAxisSin = Math.sin(-yangle); // getting the sin value for the yaw.
+
+        double zangle = Math.toRadians(30); // note that here we do have to convert to radians.
+        double zAxisCos = Math.cos(zangle); // getting the cos value for the roll.
+        double zAxisSin = Math.sin(zangle); // getting the sin value for the roll.
+
+        private Vector rotateAroundAxisX(Vector v, double cos, double sin) {
+            double y = v.getY() * cos - v.getZ() * sin;
+            double z = v.getY() * sin + v.getZ() * cos;
+            return v.setY(y).setZ(z);
+        }
+
+        private Vector rotateAroundAxisY(Vector v, double cos, double sin) {
+            double x = v.getX() * cos + v.getZ() * sin;
+            double z = v.getX() * -sin + v.getZ() * cos;
+            return v.setX(x).setZ(z);
+        }
+
+        private Vector rotateAroundAxisZ(Vector v, double cos, double sin) {
+            double x = v.getX() * cos - v.getY() * sin;
+            double y = v.getX() * sin + v.getY() * cos;
+            return v.setX(x).setY(y);
+        }
+     */
+    public static Vector rotateAroundAxisX(Vector v, double angle) {
+        angle = Math.toRadians(angle);
+        double y, z, cos, sin;
+        cos = Math.cos(angle);
+        sin = Math.sin(angle);
+        y = v.getY() * cos - v.getZ() * sin;
+        z = v.getY() * sin + v.getZ() * cos;
+        return v.setY(y).setZ(z);
+    }
+
+    public static Vector rotateAroundAxisY(Vector v, double angle) {
+        angle = -angle;
+        angle = Math.toRadians(angle);
+        double x, z, cos, sin;
+        cos = Math.cos(angle);
+        sin = Math.sin(angle);
+        x = v.getX() * cos + v.getZ() * sin;
+        z = v.getX() * -sin + v.getZ() * cos;
+        return v.setX(x).setZ(z);
+    }
+
+    public static Vector rotateAroundAxisZ(Vector v, double angle) {
+        angle = Math.toRadians(angle);
+        double x, y, cos, sin;
+        cos = Math.cos(angle);
+        sin = Math.sin(angle);
+        x = v.getX() * cos - v.getY() * sin;
+        y = v.getX() * sin + v.getY() * cos;
+        return v.setX(x).setY(y);
     }
 
 }

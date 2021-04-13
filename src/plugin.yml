@@ -7,6 +7,8 @@ depend: [Citizens, FastAsyncWorldEdit]
 commands:
   shop:
     aliases: [s]
+  cosmetics:
+    aliases: [c]
   leave:
     aliases: [l. hub, lobby]
   arena:

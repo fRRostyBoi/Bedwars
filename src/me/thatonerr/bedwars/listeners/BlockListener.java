@@ -377,7 +377,8 @@ public class BlockListener implements Listener {
             }
         }
         // If TNT/Fireball/Ender Dragon explodes during a game in that world, then proceed.
-        if (game == null) return;
+        // EnderDragon can explode everything
+        if (game == null || event.getEntityType() == EntityType.ENDER_DRAGON) return;
         List<Block> immune = new ArrayList<>(), placed = game.getPlacedBlocks();
         for (Block block : event.blockList()) {
             if (block.getType() == Material.STAINED_GLASS || block.getType() == Material.GLASS || (event.getEntityType() == EntityType.FIREBALL && block.getType() == Material.ENDER_STONE) || block.getType() == Material.BED_BLOCK || block.getType() == Material.BED || !placed.contains(block))

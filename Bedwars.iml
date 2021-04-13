@@ -8,8 +8,8 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="citizens-2.0.26-SNAPSHOT" level="project" />
-    <orderEntry type="library" name="spigot-1.8.8" level="project" />
     <orderEntry type="library" name="FastAsyncWorldEdit-bukkit-19.11.13-5505943-1282-22.3.5" level="project" />
     <orderEntry type="library" name="WorldEdit" level="project" />
+    <orderEntry type="library" name="spigot-1.8.8" level="project" />
   </component>
 </module>

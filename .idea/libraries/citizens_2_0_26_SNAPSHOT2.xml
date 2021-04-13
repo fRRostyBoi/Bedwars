@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="citizens-2.0.26-SNAPSHOT">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/../../Coding Stuff/APIs/Minecraft/citizens-2.0.26-SNAPSHOT.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="http://jd.citizensnpcs.co/" />
+    </JAVADOC>
+    <SOURCES />
+  </library>
+</component>

@@ -37,6 +37,7 @@ import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static me.thatonerr.bedwars.Utils.*;
 
@@ -100,6 +101,7 @@ public class ClickListener implements Listener {
                 new BukkitRunnable() {
                     int count = 300 * 4;
                     GamePlayer target = null;
+                    List<UUID> ownTeam = new ArrayList<>(gamePlayer.getTeam().getTeamPlayers().keySet());
 
                     @Override
                     public void run() {
@@ -111,13 +113,13 @@ public class ClickListener implements Listener {
                             return;
                         }
                         List<Entity> nearby = golem.getNearbyEntities(15, 15, 15);
-                        // If target is killed or is out of range, reset.
-                        if (target != null && (!nearby.contains(target.getPlayer()) || target.isDead())) {
+                        // If target is own tema, is killed or is out of range, reset.
+                        if (ownTeam.contains(golem.getTarget().getUniqueId()) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
                             target = null;
                         }
                         if (target == null) {
                             for (Entity entity : nearby) {
-                                if (!(entity instanceof Player)) continue;
+                                if (ownTeam.contains(entity.getUniqueId()) || !(entity instanceof Player)) continue;
                                 Player other = (Player) entity;
                                 GamePlayer otherPlayer = game.getPlayerMap().get(other.getUniqueId());
                                 if (otherPlayer != null && !otherPlayer.isDead() && otherPlayer.getTeam() != gamePlayer.getTeam()) {
@@ -343,6 +345,7 @@ public class ClickListener implements Listener {
                 break;
             case SNOWBALL:
                 if (!name.equals(color("&fSilverfish Egg"))) return;
+                List<UUID> ownTeam = new ArrayList<>(gamePlayer.getTeam().getTeamPlayers().keySet());
                 new BukkitRunnable() {
                     @Override
                     public void run() {
@@ -351,7 +354,7 @@ public class ClickListener implements Listener {
                             String fishName = gamePlayer.getTeam().getTeam().getName().substring(0, 2) + "Silverfish &7(";
                             fish.setCustomNameVisible(true);
                             fish.setCustomName(color(fishName));
-                            // Team Golem Algorithm
+                            // Team Silverfish Algorithm
                             new BukkitRunnable() {
                                 int count = 15 * 4;
                                 GamePlayer target = null;
@@ -366,14 +369,14 @@ public class ClickListener implements Listener {
                                         return;
                                     }
                                     List<Entity> nearby = fish.getNearbyEntities(15, 15, 15);
-                                    // If target is killed or is out of range, reset.
-                                    if (target != null && (!nearby.contains(target.getPlayer()) || target.isDead())) {
+                                    // If target own team, is killed or is out of range, reset.
+                                    if (ownTeam.contains(fish.getTarget().getUniqueId()) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
                                         target = null;
                                         fish.setTarget(null);
                                     }
                                     if (target == null) {
                                         for (Entity entity : nearby) {
-                                            if (!(entity instanceof Player)) continue;
+                                            if (ownTeam.contains(entity.getUniqueId()) || !(entity instanceof Player)) continue;
                                             Player other = (Player) entity;
                                             GamePlayer otherPlayer = game.getPlayerMap().get(other.getUniqueId());
                                             if (otherPlayer != null && !otherPlayer.isDead() && otherPlayer.getTeam() != gamePlayer.getTeam()) {
@@ -388,7 +391,7 @@ public class ClickListener implements Listener {
                                     }
                                     count--;
                                 }
-                            }.runTaskTimer(main, 0L, 5L);
+                            }.runTaskTimer(main, 0L, 1L);
                             cancel();
                         }
                         if (!entity.isValid() || entity.isDead()) cancel();

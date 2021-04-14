@@ -99,7 +99,7 @@ public class ClickListener implements Listener {
                 golem.setCustomName(color(golemName));
                 // Team Golem Algorithm
                 new BukkitRunnable() {
-                    int count = 300 * 4;
+                    int count = 300 * 20;
                     GamePlayer target = null;
                     List<UUID> ownTeam = new ArrayList<>(gamePlayer.getTeam().getTeamPlayers().keySet());
 
@@ -114,8 +114,9 @@ public class ClickListener implements Listener {
                         }
                         List<Entity> nearby = golem.getNearbyEntities(15, 15, 15);
                         // If target is own tema, is killed or is out of range, reset.
-                        if (ownTeam.contains(golem.getTarget().getUniqueId()) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
+                        if ((golem.getTarget() != null && ownTeam.contains(golem.getTarget().getUniqueId())) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
                             target = null;
+                            golem.setTarget(null);
                         }
                         if (target == null) {
                             for (Entity entity : nearby) {
@@ -131,7 +132,7 @@ public class ClickListener implements Listener {
                         if (count % 4 == 0) golem.setCustomName(color(golemName + (int) Math.ceil(count / 4f) + "s)"));
                         count--;
                     }
-                }.runTaskTimer(main, 0L, 5L);
+                }.runTaskTimer(main, 0L, 1L);
             }
         }
     }
@@ -350,13 +351,13 @@ public class ClickListener implements Listener {
                     @Override
                     public void run() {
                         if (entity.isDead()) {
-                            Silverfish fish = (Silverfish) player.getWorld().spawnEntity(entity.getLocation(), EntityType.SILVERFISH);
+                            Silverfish fish = (Silverfish) player.getWorld().spawnEntity(entity.getLocation().clone().add(0, 1, 0), EntityType.SILVERFISH);
                             String fishName = gamePlayer.getTeam().getTeam().getName().substring(0, 2) + "Silverfish &7(";
                             fish.setCustomNameVisible(true);
                             fish.setCustomName(color(fishName));
                             // Team Silverfish Algorithm
                             new BukkitRunnable() {
-                                int count = 15 * 4;
+                                int count = 15 * 20;
                                 GamePlayer target = null;
 
                                 @Override
@@ -370,7 +371,7 @@ public class ClickListener implements Listener {
                                     }
                                     List<Entity> nearby = fish.getNearbyEntities(15, 15, 15);
                                     // If target own team, is killed or is out of range, reset.
-                                    if (ownTeam.contains(fish.getTarget().getUniqueId()) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
+                                    if ((fish.getTarget() != null && ownTeam.contains(fish.getTarget().getUniqueId())) || (target != null && (!nearby.contains(target.getPlayer()) || target.isDead()))) {
                                         target = null;
                                         fish.setTarget(null);
                                     }

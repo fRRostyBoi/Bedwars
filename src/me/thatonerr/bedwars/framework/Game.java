@@ -90,6 +90,7 @@ public class Game {
         world.setGameRuleValue("randomTickSpeed", "0");
         world.setGameRuleValue("doFireTick", "false");
         world.setGameRuleValue("doMobSpawning", "false");
+        world.setStorm(false);
         world.setWeatherDuration(1000000);
 
         // Lobby Scoreboard Setup
